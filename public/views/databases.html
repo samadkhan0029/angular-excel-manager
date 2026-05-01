@@ -1,0 +1,136 @@
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>Uploaded Databases</h2>
+            <a href="#!/upload" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Upload New File
+            </a>
+        </div>
+
+        <!-- Statistics Card -->
+        <div class="stats-card">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="stats-number">{{ getDatabaseCount() }}</div>
+                    <div class="stats-label">Total Databases</div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stats-number">{{ filteredDatabases.length }}</div>
+                    <div class="stats-label">Filtered Results</div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stats-label">Search Active: {{ searchQuery ? 'Yes' : 'No' }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search Box -->
+        <div class="search-box">
+            <div class="input-group">
+                <span class="input-group-text">
+                    <i class="fas fa-search"></i>
+                </span>
+                <input type="text" 
+                       class="form-control" 
+                       placeholder="Search databases by filename..." 
+                       ng-model="searchQuery">
+                <button class="btn btn-outline-secondary" type="button" ng-click="searchQuery = ''">
+                    <i class="fas fa-times"></i> Clear
+                </button>
+            </div>
+        </div>
+
+        <!-- Loading State -->
+        <div ng-if="loading" class="loading-spinner">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-2">Loading databases...</p>
+        </div>
+
+        <!-- Database List -->
+        <div ng-if="!loading">
+            <div ng-if="filteredDatabases.length === 0" class="text-center py-5">
+                <i class="fas fa-database fa-3x text-muted mb-3"></i>
+                <h4 class="text-muted">
+                    {{ searchQuery ? 'No databases found matching your search' : 'No databases uploaded yet' }}
+                </h4>
+                <p class="text-muted">
+                    {{ searchQuery ? 'Try a different search term' : 'Upload your first Excel file to get started' }}
+                </p>
+                <a href="#!/upload" class="btn btn-primary" ng-if="!searchQuery">
+                    <i class="fas fa-upload"></i> Upload File
+                </a>
+            </div>
+
+            <div ng-if="filteredDatabases.length > 0">
+                <div class="row">
+                    <div class="col-md-6 col-lg-4" ng-repeat="db in filteredDatabases">
+                        <div class="database-card">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div>
+                                    <h5 class="database-name">{{ db.filename }}</h5>
+                                    <small class="upload-time">
+                                        <i class="far fa-clock"></i> {{ formatDate(db.upload_time) }}
+                                    </small>
+                                </div>
+                                <span class="badge bg-primary">DB</span>
+                            </div>
+                            
+                            <div class="mt-3">
+                                <button class="btn btn-sm btn-outline-primary action-btn view-btn" 
+                                        ng-click="viewDatabase(db.id)">
+                                    <i class="fas fa-eye"></i> View
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger action-btn delete-btn" 
+                                        ng-click="deleteDatabase(db.id, db.filename)">
+                                    <i class="fas fa-trash"></i> Delete
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alternative Table View -->
+        <div class="mt-4" ng-if="filteredDatabases.length > 0">
+            <div class="table-container">
+                <table class="table table-striped table-hover custom-table">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>#</th>
+                            <th>Database Name</th>
+                            <th>Upload Time</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr ng-repeat="db in filteredDatabases">
+                            <td>{{ $index + 1 }}</td>
+                            <td>
+                                <strong>{{ db.filename }}</strong>
+                            </td>
+                            <td>
+                                <small>{{ formatDate(db.upload_time) }}</small>
+                            </td>
+                            <td>
+                                <button class="btn btn-sm btn-primary action-btn view-btn" 
+                                        ng-click="viewDatabase(db.id)">
+                                    <i class="fas fa-eye"></i> View
+                                </button>
+                                <button class="btn btn-sm btn-danger action-btn delete-btn" 
+                                        ng-click="deleteDatabase(db.id, db.filename)">
+                                    <i class="fas fa-trash"></i> Delete
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Font Awesome for icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">

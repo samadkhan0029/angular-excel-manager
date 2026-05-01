@@ -1,0 +1,26 @@
+{
+  "name": "angular-flaskdash",
+  "version": "1.0.0",
+  "description": "AngularJS version of Flask Excel upload and database viewer",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "dependencies": {
+    "angular": "^1.8.3",
+    "angular-route": "^1.8.3",
+    "express": "^4.18.2",
+    "multer": "^1.4.5-lts.1",
+    "sqlite3": "^5.1.6",
+    "sequelize": "^6.32.1",
+    "xlsx": "^0.18.5",
+    "cors": "^2.8.5"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  },
+  "keywords": ["angularjs", "excel", "database", "upload"],
+  "author": "",
+  "license": "MIT"
+}

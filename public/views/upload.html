@@ -1,0 +1,93 @@
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h3 class="mb-0">Upload Excel File</h3>
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-4">
+                    <p class="text-muted">Upload Excel files to create searchable databases</p>
+                </div>
+
+                <!-- Alert Message -->
+                <div ng-if="message" class="alert alert-{{ messageType }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" ng-click="clearMessage()"></button>
+                </div>
+
+                <!-- Drag and Drop Area -->
+                <div id="drop-area" ng-init="initDragDrop()">
+                    <div class="drop-area-content">
+                        <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
+                        <h4>Drag & Drop Excel File Here</h4>
+                        <p class="text-muted">or</p>
+                        <input type="file" id="fileInput" accept=".xlsx,.xls" style="display: none;">
+                        <button type="button" class="btn btn-primary upload-btn" onclick="document.getElementById('fileInput').click()">
+                            Select File
+                        </button>
+                    </div>
+                </div>
+
+                <!-- File Information -->
+                <div ng-if="fileInfo" class="file-info">
+                    <h5>Selected File:</h5>
+                    <p><strong>Name:</strong> {{ fileInfo.name }}</p>
+                    <p><strong>Size:</strong> {{ fileInfo.size }}</p>
+                    <p><strong>Type:</strong> {{ fileInfo.type || 'Excel file' }}</p>
+                </div>
+
+                <!-- Upload Progress -->
+                <div ng-if="uploading" class="mt-4">
+                    <div class="progress">
+                        <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                             role="progressbar" 
+                             style="width: {{ uploadProgress }}%">
+                            {{ uploadProgress }}%
+                        </div>
+                    </div>
+                    <p class="text-center mt-2">Uploading file...</p>
+                </div>
+
+                <!-- Upload Button -->
+                <div class="text-center mt-4" ng-if="selectedFile && !uploading">
+                    <button type="button" class="btn btn-success btn-lg" ng-click="uploadFile()">
+                        <i class="fas fa-upload"></i> Upload File
+                    </button>
+                </div>
+
+                <!-- Debug Info -->
+                <div class="mt-3" ng-if="selectedFile">
+                    <div class="card bg-light">
+                        <div class="card-body">
+                            <h6 class="card-title">Debug Info:</h6>
+                            <p><strong>Base URL:</strong> {{ baseUrl }}</p>
+                            <p><strong>Selected File:</strong> {{ selectedFile ? 'Yes' : 'No' }}</p>
+                            <p><strong>File Name:</strong> {{ selectedFile.name }}</p>
+                            <button type="button" class="btn btn-sm btn-info" ng-click="console.log('Debug info:', {baseUrl: baseUrl, selectedFile: selectedFile, fileInfo: fileInfo})">
+                                Log Debug Info
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Instructions -->
+                <div class="mt-4">
+                    <div class="card bg-light">
+                        <div class="card-body">
+                            <h6 class="card-title">Instructions:</h6>
+                            <ul class="mb-0">
+                                <li>Supported formats: .xlsx, .xls</li>
+                                <li>Drag and drop or click to select file</li>
+                                <li>Excel data will be converted to a searchable database</li>
+                                <li>Each upload creates a new database with timestamp</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Font Awesome for icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">

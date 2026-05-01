@@ -1,0 +1,250 @@
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2>Database Viewer</h2>
+                <p class="text-muted mb-0">
+                    <i class="fas fa-database"></i> {{ dbName }}
+                </p>
+            </div>
+            <div>
+                <button class="btn btn-secondary" ng-click="goBack()">
+                    <i class="fas fa-arrow-left"></i> Back to Databases
+                </button>
+                <div class="btn-group ms-2" role="group">
+                    <button class="btn btn-success" ng-click="exportToCSV()" ng-if="rows.length > 0">
+                        <i class="fas fa-file-csv"></i> Export to CSV
+                    </button>
+                    <button class="btn btn-primary ms-1" ng-click="exportToSQLite()" ng-if="rows.length > 0">
+                        <i class="fas fa-database"></i> Export to SQLite
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card bg-primary text-white">
+                    <div class="card-body text-center">
+                        <h4>{{ getRowCount() }}</h4>
+                        <small>Total Rows</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-info text-white">
+                    <div class="card-body text-center">
+                        <h4>{{ getColumnCount() }}</h4>
+                        <small>Columns</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card bg-light">
+                    <div class="card-body">
+                        <h6>Database Info</h6>
+                        <p class="mb-0"><strong>File:</strong> {{ dbName }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Data Manipulation Controls -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Data Manipulation</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6>Row Operations</h6>
+                                <button class="btn btn-primary btn-sm me-2" ng-click="showAddRowForm = !showAddRowForm">
+                                    <i class="fas fa-plus"></i> Add Row
+                                </button>
+                            </div>
+                            <div class="col-md-6">
+                                <h6>Column Operations</h6>
+                                <button class="btn btn-success btn-sm me-2" ng-click="showAddColumnForm = !showAddColumnForm">
+                                    <i class="fas fa-plus"></i> Add Column
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Add Row Form -->
+                        <div ng-if="showAddRowForm" class="mt-3 p-3 border rounded">
+                            <h6>Add New Row</h6>
+                            <div class="row">
+                                <div class="col-md-4" ng-repeat="column in columns track by $index" ng-if="column !== 'row_id'">
+                                    <div class="mb-2">
+                                        <label class="form-label">{{ column }}</label>
+                                        <input type="text" class="form-control" ng-model="newRow[column]" placeholder="Enter {{ column }}">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mt-2">
+                                <button class="btn btn-success btn-sm" ng-click="addRow()">
+                                    <i class="fas fa-save"></i> Save Row
+                                </button>
+                                <button class="btn btn-secondary btn-sm ms-2" ng-click="showAddRowForm = false; newRow = {}">
+                                    <i class="fas fa-times"></i> Cancel
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Add Column Form -->
+                        <div ng-if="showAddColumnForm" class="mt-3 p-3 border rounded">
+                            <h6>Add New Column</h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-2">
+                                        <label class="form-label">Column Name</label>
+                                        <input type="text" class="form-control" ng-model="formData.newColumnName" ng-change="console.log('Input changed:', formData.newColumnName)" placeholder="Enter column name">
+                                        <small class="text-muted">Current value: {{ formData.newColumnName || 'undefined' }}</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mt-2">
+                                <button class="btn btn-warning btn-sm me-2" ng-click="testScope()">
+                                    <i class="fas fa-bug"></i> Test Scope
+                                </button>
+                                <button class="btn btn-success btn-sm" ng-click="addColumn()">
+                                    <i class="fas fa-save"></i> Add Column
+                                </button>
+                                <button class="btn btn-secondary btn-sm ms-2" ng-click="showAddColumnForm = false; formData.newColumnName = ''">
+                                    <i class="fas fa-times"></i> Cancel
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading State -->
+        <div ng-if="loading" class="loading-spinner">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-2">Loading database content...</p>
+        </div>
+
+        <!-- Empty State -->
+        <div ng-if="!loading && rows.length === 0" class="text-center py-5">
+            <i class="fas fa-table fa-3x text-muted mb-3"></i>
+            <h4 class="text-muted">No data found</h4>
+            <p class="text-muted">This database appears to be empty.</p>
+        </div>
+
+        <!-- Data Table -->
+        <div ng-if="!loading && rows.length > 0" class="table-container">
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">Database Contents</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover mb-0">
+                            <thead class="table-dark sticky-top">
+                                <tr>
+                                    <th>#</th>
+                                    <th ng-repeat="column in columns track by $index" ng-if="column !== 'row_id'">
+                                        {{ column }}
+                                        <button class="btn btn-sm btn-outline-danger float-end" ng-click="deleteColumn(column)" title="Delete Column">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Edit Row Form -->
+                                <tr ng-if="editingRow">
+                                    <td>{{ $index + 1 }}</td>
+                                    <td ng-repeat="column in columns track by $index" ng-if="column !== 'row_id'">
+                                        <input type="text" class="form-control form-control-sm" ng-model="editingRow[column]">
+                                    </td>
+                                    <td>
+                                        <button class="btn btn-sm btn-success me-1" ng-click="updateRow()" title="Save">
+                                            <i class="fas fa-save"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-secondary" ng-click="cancelEdit()" title="Cancel">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                
+                                <!-- Normal Rows -->
+                                <tr ng-repeat="row in rows track by $index">
+                                    <td>{{ $index + 1 }}</td>
+                                    <td ng-repeat="column in columns track by $index" ng-if="column !== 'row_id'">
+                                        {{ row[column] || '-' }}
+                                    </td>
+                                    <td>
+                                        <button class="btn btn-sm btn-primary me-1" ng-click="startEditRow(row)" title="Edit">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-danger" ng-click="deleteRow(row.row_id)" title="Delete">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pagination (for future enhancement) -->
+        <div ng-if="!loading && rows.length > 50" class="d-flex justify-content-between align-items-center mt-3">
+            <small class="text-muted">Showing all {{ getRowCount() }} rows</small>
+            <div>
+                <button class="btn btn-sm btn-outline-secondary" disabled>
+                    <i class="fas fa-chevron-left"></i> Previous
+                </button>
+                <span class="mx-2">Page 1 of 1</span>
+                <button class="btn btn-sm btn-outline-secondary" disabled>
+                    Next <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.sticky-top {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.table-responsive {
+    max-height: 600px;
+    overflow-y: auto;
+}
+
+.table th {
+    position: sticky;
+    top: 0;
+    background-color: #343a40 !important;
+    z-index: 5;
+}
+
+.table td {
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.table td:hover {
+    white-space: normal;
+    word-wrap: break-word;
+}
+</style>
+
+<!-- Font Awesome for icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
